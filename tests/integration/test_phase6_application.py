@@ -6,6 +6,7 @@ from pathlib import Path
 from uuid import uuid4
 
 from django.contrib.auth import get_user_model
+from django.template.loader import render_to_string
 from django.test import Client, TestCase, override_settings
 from django.urls import reverse
 
@@ -87,6 +88,23 @@ class PhaseSixApplicationTests(TestCase):
             now=now,
         )
 
+    def assert_challenge_result(self, state, viewer_team_id, css_class, heading):
+        markup = render_to_string(
+            "quiz/_team_state.html",
+            {
+                "state": state,
+                "viewer_team_id": viewer_team_id,
+                "gameplay_elapsed_ms": state.gameplay_elapsed_ms,
+            },
+        )
+        self.assertIn(f'class="{css_class}" role="group" hidden', markup)
+        self.assertIn(f"<h2>{heading}</h2>", markup)
+        self.assertIn(
+            f'data-challenge-result-key="{state.run_id}:{state.challenge.id}:'
+            f'{state.challenge.winner_team_id}"',
+            markup,
+        )
+
     def test_free_start_grace_retry_wrong_attempt_and_challenged_win(self):
         TeamRun.objects.filter(run_id=self.run_id, team_id="a").update(points=0)
         initial = get_team_state(self.a, now=NOW)
@@ -157,6 +175,18 @@ class PhaseSixApplicationTests(TestCase):
         self.assertFalse(challenge.freeze_applied)
         self.assertEqual(won.state.challenge.status, "resolved")
         self.assertIsNone(won.state.challenge.question)
+        self.assert_challenge_result(
+            won.state,
+            "b",
+            "challenge-result",
+            "Jullie hebben de uitdaging gewonnen",
+        )
+        self.assert_challenge_result(
+            get_team_state(self.a, now=GRACE_END + timedelta(seconds=1)),
+            "a",
+            "challenge-result challenge-result--defeat",
+            "Het andere team heeft gewonnen",
+        )
         public_after = get_public_state(now=GRACE_END + timedelta(seconds=1))
         self.assertIsNone(public_after.challenge)
         self.assertEqual(
@@ -208,6 +238,12 @@ class PhaseSixApplicationTests(TestCase):
         self.assertTrue(b_row.reverse_active)
         self.assertEqual(result.state.challenge.winner_team_id, "a")
         self.assertTrue(result.state.challenge.freeze_applied)
+        self.assert_challenge_result(
+            result.state,
+            "a",
+            "challenge-result challenge-result--freeze",
+            "Jullie hebben de uitdaging gewonnen",
+        )
 
     def test_pause_resume_freezes_grace_clock_and_rejects_answer(self):
         self.initiate(self.a)
