@@ -65,10 +65,10 @@
           {% if state.challenge.freeze_applied %}
             {% if state.challenge.role == 'initiator' %}
               <h2>Jullie hebben de uitdaging gewonnen</h2>
-              <p>Het andere team krijgt vijf minuten Freeze. Jullie adventpuzzel gaat verder.</p>
+              <p>Het andere team krijgt drie minuten Freeze. Jullie adventpuzzel gaat verder.</p>
             {% else %}
               <h2>Het andere team heeft gewonnen</h2>
-              <p>Jullie team krijgt vijf minuten Freeze. Een actieve Uno Reverse blijft behouden.</p>
+              <p>Jullie team krijgt drie minuten Freeze. Een actieve Uno Reverse blijft behouden.</p>
             {% endif %}
           {% else %}
             {% if state.challenge.role == 'challenged' %}

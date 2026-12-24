@@ -562,7 +562,7 @@ class PhaseSixBrowserTests(LiveServerTestCase):
                         "Team A heeft gewonnen.", exact=False
                     ).wait_for(timeout=5000)
                     self.assertIn(
-                        "direct vijf minuten Freeze",
+                        "direct drie minuten Freeze",
                         await monitor.inner_text(),
                     )
                     calendar = tv_page.locator(".public-calendar-grid")

@@ -84,7 +84,7 @@ class ChallengeEligibilityTests(SimpleTestCase):
             challenge_eligibility(
                 **eligibility_args(
                     challenged=expired,
-                    current_gameplay_ms=300_000,
+                    current_gameplay_ms=180_000,
                 )
             ).can_initiate
         )

@@ -184,7 +184,7 @@ After the last question has been answered the score will be viewed on the centra
 
 The attacking team can spend points to freeze the other team's advent calendar.
 
-The affected team will be unable to interact with the screen for 5 minutes.
+The affected team will be unable to interact with the screen for 3 minutes.
 
 The affected team cannot reverse this and must wait out the timer.
 

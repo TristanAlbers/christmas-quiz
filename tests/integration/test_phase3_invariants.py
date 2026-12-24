@@ -95,7 +95,7 @@ class PhaseThreeClockAndEffectTests(PhaseThreeSetup, TransactionTestCase):
         admin_freeze(self.admin, self.team_command("a"), now=freeze_at)
         self.assertEqual(
             get_team_state(self.a, now=pause_at).freeze_remaining_ms,
-            225_000,
+            105_000,
         )
 
         pause_game(self.admin, self.command(), now=pause_at)
@@ -104,17 +104,17 @@ class PhaseThreeClockAndEffectTests(PhaseThreeSetup, TransactionTestCase):
         paused = get_team_state(self.a, now=a_day_later)
         self.assertEqual(paused.global_state, "PAUSED")
         self.assertEqual(paused.team_state, "FREEZE")
-        self.assertEqual(paused.freeze_remaining_ms, 225_000)
+        self.assertEqual(paused.freeze_remaining_ms, 105_000)
 
         resume_game(self.admin, self.command(), now=a_day_later)
         self.assertEqual(
             get_team_state(
-                self.a, now=a_day_later + timedelta(milliseconds=224_999)
+                self.a, now=a_day_later + timedelta(milliseconds=104_999)
             ).freeze_remaining_ms,
             1,
         )
         boundary = get_team_state(
-            self.a, now=a_day_later + timedelta(milliseconds=225_000)
+            self.a, now=a_day_later + timedelta(milliseconds=105_000)
         )
         self.assertEqual(boundary.team_state, "PUZZLE")
         self.assertIsNone(boundary.freeze_remaining_ms)
@@ -124,7 +124,7 @@ class PhaseThreeClockAndEffectTests(PhaseThreeSetup, TransactionTestCase):
         freeze_at = self.started + timedelta(seconds=5)
         admin_freeze(self.admin, self.team_command("a"), now=freeze_at)
         self.restart_database_connection()
-        before_boundary = freeze_at + timedelta(milliseconds=299_999)
+        before_boundary = freeze_at + timedelta(milliseconds=179_999)
         self.assertEqual(
             get_team_state(self.a, now=before_boundary).freeze_remaining_ms,
             1,
@@ -137,7 +137,7 @@ class PhaseThreeClockAndEffectTests(PhaseThreeSetup, TransactionTestCase):
             now=before_boundary,
         )
 
-        boundary = freeze_at + timedelta(milliseconds=300_000)
+        boundary = freeze_at + timedelta(milliseconds=180_000)
         result = submit_answer(
             self.a,
             SubmitAnswer(str(uuid4()), self.run_id, "a-1", "red"),
@@ -161,7 +161,7 @@ class PhaseThreeClockAndEffectTests(PhaseThreeSetup, TransactionTestCase):
             get_team_state(
                 self.b, now=pause_at + timedelta(days=2)
             ).freeze_remaining_ms,
-            300_000,
+            180_000,
         )
         unfrozen = admin_unfreeze(
             self.admin,
@@ -209,7 +209,7 @@ class PhaseThreeClockAndEffectTests(PhaseThreeSetup, TransactionTestCase):
     def test_projection_admin_read_and_command_use_same_clock_boundary(self):
         freeze_at = self.started + timedelta(seconds=8)
         admin_freeze(self.admin, self.team_command("a"), now=freeze_at)
-        boundary = freeze_at + timedelta(minutes=5)
+        boundary = freeze_at + timedelta(minutes=3)
         team = get_team_state(self.a, now=boundary)
         admin = get_admin_state(self.admin, now=boundary)
         admin_team = next(item for item in admin.teams if item.team_id == "a")

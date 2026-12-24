@@ -27,7 +27,7 @@ ADVENT_QUIZ --> FINISHED
 |---    |---            |
 |**Ready**| No active game is being played. Administrators can choose an available game package and start a new run. Teams wait for the game master.|
 |**Advent Quiz**| This is the normal puzzle / quiz game. Team states during this period are described below.|
-|**Paused**| Should only be triggerable by an admin. Essentially pauses all gameplay and moves to a special state. No interactions are possible. When leaving this state everything should be returned to as it was before entering this state. E.g. if a team was in the 3rd minute of waiting out a 5 minute freeze, when they return they should only have to wait 2 minutes.|
+|**Paused**| Should only be triggerable by an admin. Essentially pauses all gameplay and moves to a special state. No interactions are possible. When leaving this state everything should be returned to as it was before entering this state. E.g. if a team was one minute into a 3 minute freeze, when they return they should only have to wait 2 minutes.|
 |**Music Quiz**| The Music Quiz begins immediately when either team completes puzzle 13. The other team's current Advent Quiz state is suspended regardless of its current puzzle. This is a seperate gamemode, no interactables or quiz progression can be made here. There are some "points" that can be earned. All gameplay timers, including Freeze timers, are suspended while the global game is in **Music Quiz**. The later issue-#44 refinement begins this global state with a 60-second Music gathering subphase before question 1.|
 |**Finished**| Global `FINISHED` begins when **both** teams complete puzzle 25. The first finisher is recorded immediately but does **not** end the global race; only an authorized Game Master can Reset to `READY`. |
 
@@ -41,7 +41,7 @@ subgraph ADVENT_QUIZ
     READY --> PUZZLE
     FINISHED --> READY
     PUZZLE --> FREEZE
-    FREEZE -- 5 minutes --> PUZZLE
+    FREEZE -- 3 minutes --> PUZZLE
     CHALLENGE --> FREEZE
     CHALLENGE --> PUZZLE
     PUZZLE --> CHALLENGE
@@ -62,5 +62,5 @@ end
 |**Ready**| Not able to open advent boxes yet. Before a run exists this is a waiting condition; Start initializes the team's durable run state and moves it to **Puzzle**.|
 |**Puzzle**| Normal quiz progression, advent boxes are interactable, answers can be submitted, powerups can be bought, essentially all functionality is available|
 |**Challenge**| Both teams join the same Challenge puzzle after the server-authoritative 30-second gathering period. The initiator spends its once-per-game opportunity **for free**. No shop or Advent progression is available during the Challenge. The first server-accepted correct answer wins; only an initiator win freezes the challenged team on return to Advent. |
-|**Freeze**| Not able to interact with the game at all, essentially a pause button for a single team. No shop, no advent boxes. After 5 minutes you will return to the **Puzzle** state|
+|**Freeze**| Not able to interact with the game at all, essentially a pause button for a single team. No shop, no advent boxes. After 3 minutes you will return to the **Puzzle** state|
 |**Finished**| This **team** has completed puzzle 25 and cannot perform further gameplay actions. The other team remains playable until it also completes puzzle 25. The Game Master may use only supported administrative recovery/Reset commands. |
