@@ -1,7 +1,9 @@
 from dataclasses import dataclass
 from typing import Literal
 
-from quiz.domain.phase3 import reconcile_freeze
+from django.utils import timezone
+
+from quiz.domain.phase3 import effective_gameplay_ms, reconcile_freeze
 from quiz.models import AuditEvent, Run, TeamRun
 from quiz.persistence import read_snapshot
 
@@ -64,6 +66,12 @@ def get_team_presentation_state(
         if run is None:
             return TeamPresentationState()
         opponent = TeamRun.objects.get(run=run, team_id=opponent_id)
+        # Answer responses can predate a concurrent Freeze committed after
+        # the answer transaction. Use the opponent snapshot's clock in that case.
+        if (opponent.freeze_started_gameplay_ms or 0) > gameplay_elapsed_ms:
+            gameplay_elapsed_ms = effective_gameplay_ms(
+                run.gameplay_elapsed_ms, run.advent_clock_anchor, timezone.now()
+            )
         effective = reconcile_freeze(
             opponent.activity_state,
             opponent.freeze_started_gameplay_ms,

@@ -197,6 +197,11 @@ class PhaseFourFullMusicJourneyTests(TransactionTestCase):
         self.assertEqual(state.global_state, "ADVENT_QUIZ")
         self.assertEqual(balances(), expected)
 
+        self.assertEqual(
+            get_admin_state(self.admin, now=now + timedelta(seconds=61))
+            .gameplay_elapsed_ms,
+            state.gameplay_elapsed_ms,
+        )
         paused_at = now + timedelta(seconds=62)
         pause_game(self.admin, RunCommand(str(uuid4()), self.run_id), now=paused_at)
         later = paused_at + timedelta(minutes=5)

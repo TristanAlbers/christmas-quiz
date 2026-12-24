@@ -47,6 +47,7 @@ from quiz.contracts import (
     TeamPuzzle,
 )
 from quiz.models import AuditEvent, PuzzleProgress, Run
+from quiz.persistence import read_snapshot
 from quiz.web.team_presentation import get_team_presentation_state
 
 
@@ -307,6 +308,14 @@ def _music_final_winner(state):
     return left.team_id if left.score > right.score else right.team_id
 
 
+def _team_view_state(actor):
+    with read_snapshot():
+        state = get_team_state(actor)
+        return state, get_team_presentation_state(
+            state.run_id, actor.team_id, state.gameplay_elapsed_ms
+        )
+
+
 def _team_context(
     state,
     *,
@@ -497,12 +506,14 @@ def health(request):
 def team(request):
     try:
         actor = actor_for_user(request.user)
-        state = get_team_state(actor)
+        state, presentation = _team_view_state(actor)
     except ApplicationError as exc:
         if exc.code == "unauthenticated":
             return redirect("login")
         return _error(exc)
-    context = _team_context(state, viewer_team_id=actor.team_id)
+    context = _team_context(
+        state, viewer_team_id=actor.team_id, presentation=presentation
+    )
     context["team_name"] = actor.team_id.upper()
     return render(request, "quiz/team.html", context)
 
@@ -512,13 +523,10 @@ def team(request):
 def team_state(request):
     try:
         actor = actor_for_user(request.user)
-        state = get_team_state(actor)
+        state, presentation = _team_view_state(actor)
     except ApplicationError as exc:
         return _error(exc)
     replace_pane = request.GET.get("view_context") != _question_context(state)
-    presentation = get_team_presentation_state(
-        state.run_id, actor.team_id, state.gameplay_elapsed_ms
-    )
     replace_actions = (
         request.GET.get("actions_context")
         != _team_actions_context(state, presentation)
@@ -805,7 +813,7 @@ def team_action(request, action):
             result = initiate_challenge(actor, RunCommand(**base))
         else:
             return HttpResponse(status=404)
-        state = get_team_state(actor)
+        state, presentation = _team_view_state(actor)
     except ApplicationError as exc:
         return _error(exc)
     if not request.headers.get("HX-Request"):
@@ -825,9 +833,6 @@ def team_action(request, action):
             "purchase-reverse": "Uno Reverse purchased and armed.",
             "challenge": "Challenge starting. Gather around!",
         }[action]
-    )
-    presentation = get_team_presentation_state(
-        state.run_id, actor.team_id, state.gameplay_elapsed_ms
     )
     presentation_event = None
     if (

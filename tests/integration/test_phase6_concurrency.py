@@ -7,19 +7,26 @@ from datetime import timezone as datetime_timezone
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from threading import Event
+from unittest.mock import patch
 from uuid import uuid4
 
 from django.contrib.auth import get_user_model
 from django.db import connections
 from django.test import TransactionTestCase, override_settings
 
+from quiz import _application_core as core
 from quiz.application import (
+    admin_freeze,
+    get_admin_state,
+    get_team_state,
     initiate_challenge,
+    pause_game,
     start_game,
     submit_challenge_answer,
 )
 from quiz.contracts import (
     Actor,
+    AdminTeam,
     ApplicationError,
     RunCommand,
     StartGame,
@@ -34,6 +41,7 @@ from quiz.models import (
     TeamRun,
 )
 from quiz.persistence import immediate_transaction
+from quiz.web import views
 
 NOW = datetime(2026, 12, 24, 18, 0, tzinfo=datetime_timezone.utc)
 GRACE_END = NOW + timedelta(seconds=30)
@@ -77,6 +85,54 @@ class PhaseSixProductionCommandRaceTests(TransactionTestCase):
             StartGame(str(uuid4()), "christmas-2026-demo"),
             now=NOW,
         ).run_id
+
+    def _commit_concurrently(self, command, actor, payload):
+        def write():
+            try:
+                command(actor, payload, now=NOW + timedelta(seconds=1))
+            finally:
+                connections.close_all()
+
+        with ThreadPoolExecutor(max_workers=1) as pool:
+            pool.submit(write).result(timeout=8)
+
+    def test_team_poll_keeps_opponent_freeze_in_same_snapshot(self):
+        def read_then_freeze(actor):
+            state = get_team_state(actor, now=NOW)
+            self._commit_concurrently(
+                admin_freeze, self.admin, AdminTeam(str(uuid4()), self.run_id, "b")
+            )
+            return state
+
+        with patch.object(views, "get_team_state", read_then_freeze):
+            state, ui = views._team_view_state(self.actors["a"])
+        self.assertFalse(ui.opponent_freeze_active)
+        # A previously committed answer can also carry the older elapsed time.
+        pause_game(
+            self.admin, RunCommand(str(uuid4()), self.run_id),
+            now=NOW + timedelta(seconds=2),
+        )
+        current = views.get_team_presentation_state(
+            self.run_id, "a", state.gameplay_elapsed_ms
+        )
+        self.assertTrue(current.opponent_freeze_active)
+
+    def test_admin_poll_does_not_mix_in_a_new_challenge(self):
+        original = core.get_admin_state
+
+        def read_then_start(actor, *, now):
+            state = original(actor, now=now)
+            self._commit_concurrently(
+                initiate_challenge,
+                self.actors["a"], RunCommand(str(uuid4()), self.run_id)
+            )
+            return state
+
+        with patch.object(core, "get_admin_state", read_then_start):
+            state = get_admin_state(self.admin, now=NOW)
+        self.assertIsNone(state.challenge)
+        later = get_admin_state(self.admin, now=NOW + timedelta(seconds=2))
+        self.assertEqual(later.challenge.grace_remaining_ms, 29_000)
 
     def _command_outcome(self, command):
         try:

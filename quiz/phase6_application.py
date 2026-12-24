@@ -229,30 +229,23 @@ def _projection(run, team_id, now):
 
 
 def get_team_state(actor, *, now=None):
-    now = core._server_now(now)
     with read_snapshot():
         core._verify_actor(actor, "team")
+        now = core._server_now(now)
         run = Run.objects.filter(active=True).first()
         return _projection(run, actor.team_id, now)
 
 
 def get_admin_state(actor, *, now=None):
-    now = core._server_now(now)
-    state = core.get_admin_state(actor, now=now)
-    if state.run_id is None:
-        return state
     with read_snapshot():
-        run = Run.objects.filter(pk=state.run_id, active=True).first()
-        if run is None:
+        state = core.get_admin_state(actor, now=now)
+        if state.challenge is None:
             return state
-        config = _load_snapshot_compatible(run)
-        if config.get("schema_version") != 6:
-            return state
-        gameplay_ms = core._gameplay_ms(run, now)
         return replace(
             state,
-            gameplay_elapsed_ms=gameplay_ms,
-            challenge=_admin_challenge_projection(run, gameplay_ms),
+            challenge=_admin_challenge_projection(
+                state.run_id, state.gameplay_elapsed_ms
+            ),
         )
 
 

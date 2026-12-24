@@ -927,9 +927,9 @@ def get_admin_status(actor: Actor) -> StartResult | None:
 
 
 def get_admin_state(actor: Actor, *, now=None) -> AdminProjection:
-    now = _server_now(now)
     with read_snapshot():
         _verify_actor(actor, "admin")
+        now = _server_now(now)
         run = Run.objects.filter(active=True).first()
         if run is not None:
             config = load_snapshot(run)
