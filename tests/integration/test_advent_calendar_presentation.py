@@ -27,10 +27,10 @@ class AdventCalendarPresentationTests(SimpleTestCase):
         )
 
         self.assertEqual(html.count("advent-door__chocolate"), 1)
-        self.assertIn(static("quiz/chocolates/engel.png"), html)
-        self.assertNotIn(static("quiz/chocolates/muzieknoot.png"), html)
-        self.assertIn('aria-label="Vakje 1: voltooid, chocolade: engel"', html)
-        self.assertNotIn("chocolade: muzieknoot", html)
+        self.assertIn(static("quiz/chocolates/denneboom.png"), html)
+        self.assertNotIn(static("quiz/chocolates/engel.png"), html)
+        self.assertIn('aria-label="Vakje 1: voltooid, chocolade: dennenboom"', html)
+        self.assertNotIn("chocolade: engel", html)
         self.assertNotIn("chocolade: kerstbal", html)
         self.assertNotIn('>1</span>', html)
         self.assertIn('>2</span>', html)
@@ -82,9 +82,9 @@ class AdventCalendarPresentationTests(SimpleTestCase):
     def test_exact_mapping_original_assets_and_team_game_consistency(self):
         # Independent approved expectation: do not derive it from production data.
         subjects = (
-            "engel muzieknoot kerstbal muzieknoot elf iglo elf trein rendier "
-            "engel kerstbal denneboom engel sneeuwpop denneboom engel "
-            "muzieknoot elf lampjes engel rendier denneboom elf rendier kerstman"
+            "denneboom engel rendier elf muzieknoot denneboom iglo engel "
+            "rendier elf muzieknoot trein rendier engel kerstbal kerstbal "
+            "elf muzieknoot denneboom engel sneeuwpop lampjes elf engel kerstman"
         ).split()
         manifest = json.loads(
             (Path(__file__).resolve().parents[2] / "quiz/chocolate_manifest.json")
@@ -94,6 +94,11 @@ class AdventCalendarPresentationTests(SimpleTestCase):
             [(entry["door"], entry["subject"]) for entry in manifest["mapping"]],
             list(enumerate(subjects, 1)),
         )
+        names = {"muzieknoot": "noot", "denneboom": "den"}
+        initials = "".join(
+            names.get(subject, subject)[0] for subject in subjects[:24]
+        )
+        self.assertEqual(initials, "derendierentrekkendeslee")
         self.assertEqual(len(manifest["assets"]), 11)
         for subject, asset in manifest["assets"].items():
             with self.subTest(subject=subject):

@@ -4,43 +4,43 @@
   "mapping": [
     {
       "door": 1,
+      "subject": "denneboom",
+      "file": "assets/denneboom.png"
+    },
+    {
+      "door": 2,
       "subject": "engel",
       "file": "assets/engel.png"
     },
     {
-      "door": 2,
-      "subject": "muzieknoot",
-      "file": "assets/muzieknoot.png"
-    },
-    {
       "door": 3,
-      "subject": "kerstbal",
-      "file": "assets/kerstbal.png"
+      "subject": "rendier",
+      "file": "assets/rendier.png"
     },
     {
       "door": 4,
-      "subject": "muzieknoot",
-      "file": "assets/muzieknoot.png"
-    },
-    {
-      "door": 5,
       "subject": "elf",
       "file": "assets/elf.png"
     },
     {
+      "door": 5,
+      "subject": "muzieknoot",
+      "file": "assets/muzieknoot.png"
+    },
+    {
       "door": 6,
+      "subject": "denneboom",
+      "file": "assets/denneboom.png"
+    },
+    {
+      "door": 7,
       "subject": "iglo",
       "file": "assets/iglo.png"
     },
     {
-      "door": 7,
-      "subject": "elf",
-      "file": "assets/elf.png"
-    },
-    {
       "door": 8,
-      "subject": "trein",
-      "file": "assets/trein.png"
+      "subject": "engel",
+      "file": "assets/engel.png"
     },
     {
       "door": 9,
@@ -49,53 +49,53 @@
     },
     {
       "door": 10,
-      "subject": "engel",
-      "file": "assets/engel.png"
-    },
-    {
-      "door": 11,
-      "subject": "kerstbal",
-      "file": "assets/kerstbal.png"
-    },
-    {
-      "door": 12,
-      "subject": "denneboom",
-      "file": "assets/denneboom.png"
-    },
-    {
-      "door": 13,
-      "subject": "engel",
-      "file": "assets/engel.png"
-    },
-    {
-      "door": 14,
-      "subject": "sneeuwpop",
-      "file": "assets/sneeuwpop.png"
-    },
-    {
-      "door": 15,
-      "subject": "denneboom",
-      "file": "assets/denneboom.png"
-    },
-    {
-      "door": 16,
-      "subject": "engel",
-      "file": "assets/engel.png"
-    },
-    {
-      "door": 17,
-      "subject": "muzieknoot",
-      "file": "assets/muzieknoot.png"
-    },
-    {
-      "door": 18,
       "subject": "elf",
       "file": "assets/elf.png"
     },
     {
+      "door": 11,
+      "subject": "muzieknoot",
+      "file": "assets/muzieknoot.png"
+    },
+    {
+      "door": 12,
+      "subject": "trein",
+      "file": "assets/trein.png"
+    },
+    {
+      "door": 13,
+      "subject": "rendier",
+      "file": "assets/rendier.png"
+    },
+    {
+      "door": 14,
+      "subject": "engel",
+      "file": "assets/engel.png"
+    },
+    {
+      "door": 15,
+      "subject": "kerstbal",
+      "file": "assets/kerstbal.png"
+    },
+    {
+      "door": 16,
+      "subject": "kerstbal",
+      "file": "assets/kerstbal.png"
+    },
+    {
+      "door": 17,
+      "subject": "elf",
+      "file": "assets/elf.png"
+    },
+    {
+      "door": 18,
+      "subject": "muzieknoot",
+      "file": "assets/muzieknoot.png"
+    },
+    {
       "door": 19,
-      "subject": "lampjes",
-      "file": "assets/lampjes.png"
+      "subject": "denneboom",
+      "file": "assets/denneboom.png"
     },
     {
       "door": 20,
@@ -104,13 +104,13 @@
     },
     {
       "door": 21,
-      "subject": "rendier",
-      "file": "assets/rendier.png"
+      "subject": "sneeuwpop",
+      "file": "assets/sneeuwpop.png"
     },
     {
       "door": 22,
-      "subject": "denneboom",
-      "file": "assets/denneboom.png"
+      "subject": "lampjes",
+      "file": "assets/lampjes.png"
     },
     {
       "door": 23,
@@ -119,8 +119,8 @@
     },
     {
       "door": 24,
-      "subject": "rendier",
-      "file": "assets/rendier.png"
+      "subject": "engel",
+      "file": "assets/engel.png"
     },
     {
       "door": 25,

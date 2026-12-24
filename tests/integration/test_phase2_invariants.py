@@ -190,8 +190,8 @@ class PhaseTwoJourneyTests(PhaseTwoSetup, TestCase):
             # Read only image URLs; no knowledge of private puzzle data is needed.
             return re.findall(r'<image href="([^"]+)"', response.content.decode())
 
+        tree = static("quiz/chocolates/denneboom.png")
         angel = static("quiz/chocolates/engel.png")
-        note = static("quiz/chocolates/muzieknoot.png")
         self.assertEqual(artwork_urls(), [])
         wrong = submit_answer(
             self.a, SubmitAnswer(str(uuid4()), self.run_id, "a-1", "wrong")
@@ -203,18 +203,18 @@ class PhaseTwoJourneyTests(PhaseTwoSetup, TestCase):
             self.a, SubmitAnswer(str(uuid4()), self.run_id, "a-1", "red")
         )
         self.assertEqual(answer.outcome, "completed")
-        self.assertEqual(artwork_urls(), [angel])
+        self.assertEqual(artwork_urls(), [tree])
         skip = TeamPuzzle(str(uuid4()), self.run_id, "a-2")
         self.assertEqual(skip_current(self.a, skip).outcome, "completed")
         self.assertEqual(skip_current(self.a, skip).outcome, "completed")
-        self.assertEqual(artwork_urls(), [angel, note])
+        self.assertEqual(artwork_urls(), [tree, angel])
         self.assertEqual(
             force_complete_current(
                 self.admin, AdminPuzzle(str(uuid4()), self.run_id, "b", "b-1")
             ).outcome,
             "completed",
         )
-        self.assertEqual(artwork_urls(), [angel, note, angel])
+        self.assertEqual(artwork_urls(), [tree, angel, tree])
         self.assert_error(
             "stale_question",
             skip_current,
@@ -243,7 +243,7 @@ class PhaseTwoJourneyTests(PhaseTwoSetup, TestCase):
         force_complete_current(
             self.admin, AdminPuzzle(str(uuid4()), self.run_id, "a", "a-1")
         )
-        self.assertEqual(artwork_urls(), [angel])
+        self.assertEqual(artwork_urls(), [tree])
 
     def test_rejections_roll_back_receipt_event_and_balances(self):
         self.points(-3)

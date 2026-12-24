@@ -608,7 +608,7 @@ class MidnightAdventTVBrowserTests(LiveServerTestCase):
                                 for entry in self.manifest["mapping"][:count]
                             ])
                             self.assertIn(
-                                "chocolade: engel",
+                                "chocolade: dennenboom",
                                 await completed.first.aria_snapshot(),
                             )
                             closed = cabinet.locator(

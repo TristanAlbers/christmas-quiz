@@ -53,7 +53,7 @@ class MidnightImpactBrowserTests(LiveServerTestCase):
         client = Client()
         client.force_login(team_user)
         self.session_cookie = client.cookies["sessionid"].value
-        self.expected_music_note_url = static("quiz/chocolates/muzieknoot.png")
+        self.expected_angel_url = static("quiz/chocolates/engel.png")
         opponent_client = Client()
         opponent_client.force_login(opponent_user)
         self.opponent_cookie = opponent_client.cookies["sessionid"].value
@@ -302,15 +302,15 @@ class MidnightImpactBrowserTests(LiveServerTestCase):
                     chocolate = film.locator(".routine-feedback__chocolate")
                     self.assertEqual(
                         await chocolate.get_attribute("data-chocolate-subject"),
-                        "muzieknoot",
+                        "engel",
                     )
                     self.assertEqual(
                         await chocolate.locator("image").get_attribute("href"),
-                        self.expected_music_note_url,
+                        self.expected_angel_url,
                     )
                     self.assertEqual(
                         await chocolate.locator("svg").get_attribute("viewBox"),
-                        "247 123 854 1063",
+                        "67 42 1137 1195",
                     )
                     await page.wait_for_timeout(round(3500 * 0.62))
                     await self.capture(page, "solve-hold")
