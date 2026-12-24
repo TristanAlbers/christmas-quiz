@@ -13,12 +13,15 @@ from django.test import TransactionTestCase, override_settings
 
 from quiz.application import (
     force_complete_current,
+    get_admin_state,
     get_public_state,
     get_team_state,
+    pause_game,
+    resume_game,
     start_game,
     submit_music_answer,
 )
-from quiz.contracts import Actor, AdminPuzzle, StartGame, SubmitMusicAnswer
+from quiz.contracts import Actor, AdminPuzzle, RunCommand, StartGame, SubmitMusicAnswer
 from quiz.models import (
     AccountRole,
     AuditEvent,
@@ -192,4 +195,16 @@ class PhaseFourFullMusicJourneyTests(TransactionTestCase):
         self.assertEqual(event.changes["points"]["delta"], 2)
         state = get_team_state(self.a, now=now + timedelta(seconds=61))
         self.assertEqual(state.global_state, "ADVENT_QUIZ")
+        self.assertEqual(balances(), expected)
+
+        paused_at = now + timedelta(seconds=62)
+        pause_game(self.admin, RunCommand(str(uuid4()), self.run_id), now=paused_at)
+        later = paused_at + timedelta(minutes=5)
+        self.assertEqual(get_public_state(now=later).global_state, "PAUSED")
+        self.assertEqual(get_admin_state(self.admin, now=later).global_state, "PAUSED")
+        for team in teams.values():
+            self.assertEqual(get_team_state(team, now=later).global_state, "PAUSED")
+
+        resume_game(self.admin, RunCommand(str(uuid4()), self.run_id), now=later)
+        self.assertEqual(get_public_state(now=later).global_state, "ADVENT_QUIZ")
         self.assertEqual(balances(), expected)

@@ -431,18 +431,26 @@ def reconcile_music_timing(
         raise DomainError("invalid_input")
 
     if phase == "completed":
+        advent_running = (
+            global_state == "ADVENT_QUIZ"
+            and pause_resume_target is None
+            and advent_clock.anchor is not None
+        )
+        advent_paused = (
+            global_state == "PAUSED"
+            and pause_resume_target == "ADVENT_QUIZ"
+            and advent_clock.anchor is None
+        )
         if (
-            global_state != "ADVENT_QUIZ"
-            or pause_resume_target is not None
+            not (advent_running or advent_paused)
             or music_clock.anchor is not None
-            or advent_clock.anchor is None
             or current_question_number is not None
             or current_question_started_ms is not None
             or not _nonnegative_int(final_results_started_ms)
         ):
             raise DomainError("invalid_input")
         return MusicTimingDecision(
-            global_state="ADVENT_QUIZ",
+            global_state=global_state,
             phase="completed",
             music_clock=music_clock,
             advent_clock=advent_clock,
