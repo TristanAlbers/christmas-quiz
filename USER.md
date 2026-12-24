@@ -93,7 +93,7 @@ creates a fresh run and snapshot from that package's current source files. The
 admin view polls every 500 ms.
 
 During Advent play a team can immediately spend the configured Freeze cost (3
-points in the demo) to Freeze its opponent for five minutes of Advent gameplay
+points in the demo) to Freeze its opponent for three minutes of Advent gameplay
 time. Freeze is not inventory. A frozen team sees its state and authoritative
 countdown, but cannot retrieve its puzzle, revealed Hint, answer/shop controls,
 or private media. An admin can remove Freeze immediately. A team can buy one
@@ -133,7 +133,7 @@ is `ADVENT_QUIZ` counts as gameplay time; downtime while persistently `PAUSED`
 does not. Client countdown values never authorize expiry.
 
 Each team has exactly **one free Challenge opportunity** during normal Advent play. Each initiator has its **own distinct snapshotted Challenge puzzle** (Team A's or Team B's). Both teams receive that **same puzzle within a particular Challenge**, only after a **30-second server-authoritative gathering period**, and may then answer repeatedly without penalty; the first accepted correct answer wins. Challenge initiation never deducts points. If the initiating team
-wins, the challenged team receives a direct five-minute Freeze. If the
+wins, the challenged team receives a direct three-minute Freeze. If the
 challenged team wins, neither team is frozen. Challenge never awards points or
 advances Advent progress, and pause/restart preserves an active Challenge.
 

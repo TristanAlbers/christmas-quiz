@@ -198,7 +198,7 @@ A frozen team:
 - cannot attack;
 - cannot initiate a Challenge.
 
-Freeze lasts **5 minutes of Advent gameplay time**, not wall-clock time.
+Freeze lasts **3 minutes of Advent gameplay time**, not wall-clock time.
 
 Freeze timers pause during global `PAUSED` and `MUSIC_QUIZ`.
 
@@ -442,7 +442,7 @@ Requirements:
 - attacker pays the configured cost;
 - successful cost is not refunded.
 
-The target receives a 5-minute Advent-gameplay-time Freeze.
+The target receives a 3-minute Advent-gameplay-time Freeze.
 
 ## Uno Reverse
 
@@ -559,7 +559,7 @@ Conceptually:
 ```text
 Freeze starts
     ↓
-5:00 gameplay duration
+3:00 gameplay duration
     ↓
 Global PAUSED
     ↓
@@ -1097,7 +1097,7 @@ Do not make the normal game architecture unnecessarily complicated to optimize f
 - Cost is configurable.
 - Insufficient points reject.
 - Frozen teams cannot interact.
-- Duration is 5 minutes of gameplay time.
+- Duration is 3 minutes of gameplay time.
 - Pause/Music Quiz stop the timer.
 - Admin removal returns immediately to `PUZZLE`.
 - Finished teams cannot be frozen.

@@ -10,7 +10,7 @@ from datetime import datetime
 
 from .types import DomainError
 
-FREEZE_DURATION_MS = 300_000
+FREEZE_DURATION_MS = 180_000
 _TEAM_STATES = frozenset({"READY", "PUZZLE", "FREEZE", "CHALLENGE", "FINISHED"})
 
 

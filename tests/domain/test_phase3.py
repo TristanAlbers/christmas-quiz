@@ -143,14 +143,14 @@ class GameplayClockTests(SimpleTestCase):
 
 
 class FreezeProjectionTests(SimpleTestCase):
-    def test_exact_five_minute_boundary_is_expired(self):
-        self.assertEqual(FREEZE_DURATION_MS, 300_000)
-        self.assertEqual(freeze_remaining_ms(100, 300_099), 1)
-        self.assertEqual(freeze_remaining_ms(100, 300_100), 0)
+    def test_exact_three_minute_boundary_is_expired(self):
+        self.assertEqual(FREEZE_DURATION_MS, 180_000)
+        self.assertEqual(freeze_remaining_ms(100, 180_099), 1)
+        self.assertEqual(freeze_remaining_ms(100, 180_100), 0)
         self.assertEqual(
-            reconcile_freeze("FREEZE", 100, 300_099).activity_state, "FREEZE"
+            reconcile_freeze("FREEZE", 100, 180_099).activity_state, "FREEZE"
         )
-        expired = reconcile_freeze("FREEZE", 100, 300_100)
+        expired = reconcile_freeze("FREEZE", 100, 180_100)
         self.assertEqual(expired.activity_state, "PUZZLE")
         self.assertIsNone(expired.freeze_started_ms)
 

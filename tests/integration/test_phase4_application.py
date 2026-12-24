@@ -393,7 +393,7 @@ class PhaseFourApplicationTests(TestCase):
         self.assertEqual(restored.global_state, "ADVENT_QUIZ")
         self.assertIsNone(restored.music)
         self.assertEqual(restored.team_state, "FREEZE")
-        self.assertLess(restored.freeze_remaining_ms, 300_000)
+        self.assertLess(restored.freeze_remaining_ms, 180_000)
         public = get_public_state(now=final_time + timedelta(seconds=61))
         self.assertEqual(public.global_state, "ADVENT_QUIZ")
         self.assertIsNone(public.music)

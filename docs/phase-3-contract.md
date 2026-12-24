@@ -36,11 +36,11 @@ write transaction. Every mutating use case reconciles expired Freezes inside its
 existing SQLite `IMMEDIATE` transaction before checking eligibility. Thus a poll
 never holds the writer slot, while commands and projections use the same pure
 boundary rule: a Freeze is active exactly while elapsed gameplay time is less
-than its start plus 300,000 ms.
+than its start plus 180,000 ms.
 
 ### Canonical Freeze routes and Uno Reverse
 
-There is one five-minute Freeze mechanic and no Freeze inventory. A player Freeze
+There is one three-minute Freeze mechanic and no Freeze inventory. A player Freeze
 action immediately pays the snapshotted `freeze_cost` and attacks the opposing
 team atomically. Only this player attack route is Reverse-eligible, because the
 normative Reverse rule is explicitly defined for an attacker and says that the

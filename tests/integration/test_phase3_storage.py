@@ -258,7 +258,7 @@ class PhaseThreePrivateMediaTests(TestCase):
         with patch("quiz.web.media_views.server_now", return_value=self.anchor):
             self.assertEqual(self.client.get(self.url).status_code, 404)
 
-        expired_at = self.anchor + timedelta(milliseconds=300_000)
+        expired_at = self.anchor + timedelta(milliseconds=180_000)
         with patch("quiz.web.media_views.server_now", return_value=expired_at):
             response = self.client.get(self.url)
             self.assertEqual(response.status_code, 200)

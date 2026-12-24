@@ -100,7 +100,7 @@ class Issue76FrozenPhoneBrowserTests(Issue31BrowserCase):
                                 "data-remaining-ms"
                             )
                         ),
-                        300000,
+                        180000,
                     )
                     if output_dir:
                         await page.screenshot(
