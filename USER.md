@@ -147,13 +147,19 @@ The package is declarative data; it cannot execute Python code. Credentials
 belong in `.env`, never in a package. Rich authoring/import/export tools are not
 implemented yet.
 
-The current top level requires exactly `schema_version: 6`, `package_id`,
+The current top level requires `schema_version: 6`, `package_id`,
 `initial_points`, `hint_cost`, `skip_cost`, `freeze_cost`,
 `uno_reverse_cost`, `music_question_reward`,
 `music_score_display_duration_ms`, `challenge_cost`, `challenge_puzzles`,
 `teams`, and `music_questions`. Prices and rewards are nonnegative integers;
 the display duration is positive. Existing version 1–5 snapshots remain
 readable and retain their original behavior.
+
+Optionally add `"music_winner_reward": 3` at the top level of `game.json`
+before starting a new run. The team with the higher Music score receives this
+many spendable points once when question 11 is won. This nonnegative integer
+defaults to zero. Set `"music_question_reward": 0` for a winner-only payout.
+
 `teams` requires exactly `a` and `b`. Each team has exactly 25 puzzles numbered
 sequentially from 1. Each puzzle requires `id`, `number`,
 `title`, `body`, `validator`, `reward_points`, `hint`, `fragment`, and `media`.
