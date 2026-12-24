@@ -608,6 +608,9 @@ class PhaseFourConfigurationTests(TestCase):
     def test_v4_rejects_bad_counts_values_ids_and_audio(self):
         mutations = (
             lambda config: config.update(music_question_reward=-1),
+            lambda config: config.update(music_winner_reward=-1),
+            lambda config: config.update(music_winner_reward=True),
+            lambda config: config.update(music_winner_reward="3"),
             lambda config: config.update(music_score_display_duration_ms=0),
             lambda config: config["music_questions"].pop(),
             lambda config: config["music_questions"][1].update(id="music-1"),

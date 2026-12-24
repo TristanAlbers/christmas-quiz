@@ -1,10 +1,13 @@
 """End-to-end application invariant for the complete 11-question Music round."""
 
+import json
 from datetime import timedelta
 from pathlib import Path
+from shutil import copytree
 from tempfile import TemporaryDirectory
 from uuid import uuid4
 
+from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.test import TransactionTestCase, override_settings
 
@@ -18,6 +21,7 @@ from quiz.application import (
 from quiz.contracts import Actor, AdminPuzzle, StartGame, SubmitMusicAnswer
 from quiz.models import (
     AccountRole,
+    AuditEvent,
     MusicQuestionResult,
     MusicQuiz,
     MusicScore,
@@ -44,6 +48,20 @@ class PhaseFourFullMusicJourneyTests(TransactionTestCase):
         self.admin = Actor(admin_user.pk, "admin")
         self.a = Actor(a_user.pk, "team", "a")
         self.b = Actor(b_user.pk, "team", "b")
+
+    def _start(self, bonus=None):
+        if bonus is not None:
+            games = Path(self.snapshots.name) / "games"
+            package = "christmas-2026-demo"
+            copytree(settings.QUIZ_GAMES_ROOT / package, games / package)
+            path = games / package / "game.json"
+            config = json.loads(path.read_text())
+            config["music_winner_reward"] = bonus
+            self.questions = config["music_questions"]
+            path.write_text(json.dumps(config))
+            scope = override_settings(QUIZ_GAMES_ROOT=games)
+            scope.enable()
+            self.addCleanup(scope.disable)
         self.run_id = start_game(
             self.admin, StartGame(str(uuid4()), "christmas-2026-demo")
         ).run_id
@@ -54,6 +72,7 @@ class PhaseFourFullMusicJourneyTests(TransactionTestCase):
             )
 
     def test_all_eleven_questions_advance_once_and_accumulate_exact_rewards(self):
+        self._start()
         answers = (
             "jingle bells",
             "silent night",
@@ -122,3 +141,55 @@ class PhaseFourFullMusicJourneyTests(TransactionTestCase):
         self.assertEqual(
             get_team_state(self.b, now=answer_time).music.phase, "final_results"
         )
+
+    def test_a_wins_six_five_including_last_question(self):
+        self._check_bonus("abababababa", winner="a", bonus=3)
+
+    def test_b_wins_six_five_despite_losing_last_question(self):
+        self._check_bonus("bbbbbbaaaaa", winner="b", bonus=7)
+
+    def _check_bonus(self, winners, winner, bonus):
+        self._start(bonus)
+        teams = {"a": self.a, "b": self.b}
+
+        def balances():
+            return dict(
+                TeamRun.objects.filter(run_id=self.run_id).values_list(
+                    "team_id", "points"
+                )
+            )
+
+        expected = balances()
+        music = MusicQuiz.objects.get(run_id=self.run_id)
+        now = music.music_clock_anchor + timedelta(seconds=60)
+        for question, team_id in zip(self.questions, winners, strict=True):
+            actor = teams[team_id]
+            if question["number"] == 11:
+                wrong = SubmitMusicAnswer(
+                    str(uuid4()), self.run_id, question["id"], "wrong"
+                )
+                result = submit_music_answer(actor, wrong, now=now)
+                self.assertEqual(result.outcome, "incorrect")
+                self.assertEqual(balances(), expected)
+            command = SubmitMusicAnswer(
+                str(uuid4()),
+                self.run_id,
+                question["id"],
+                question["validator"]["answer"],
+            )
+            submit_music_answer(actor, command, now=now)
+            expected[team_id] += 2
+            if question["number"] < 11:
+                self.assertEqual(balances(), expected)
+
+        expected[winner] += bonus
+        self.assertEqual(balances(), expected)
+        submit_music_answer(actor, command, now=now)
+        self.assertEqual(balances(), expected)
+        event = AuditEvent.objects.get(request_id=command.request_id)
+        self.assertEqual(event.changes["music_winner_reward"]["team_id"], winner)
+        self.assertEqual(event.changes["music_winner_reward"]["delta"], bonus)
+        self.assertEqual(event.changes["points"]["delta"], 2)
+        state = get_team_state(self.a, now=now + timedelta(seconds=61))
+        self.assertEqual(state.global_state, "ADVENT_QUIZ")
+        self.assertEqual(balances(), expected)

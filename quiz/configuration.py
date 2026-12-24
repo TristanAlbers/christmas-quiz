@@ -196,10 +196,11 @@ def _validate(config, package_id):
         6: music_keys | challenge_keys,
     }
     required_keys = common_keys | versioned_keys.get(version, set())
+    optional_keys = {"music_winner_reward"} if version in (4, 5, 6) else set()
     if (
         type(version) is not int
         or version not in versioned_keys
-        or set(config) != required_keys
+        or set(config) - optional_keys != required_keys
     ):
         raise InvalidPackage("Invalid package top level")
     if config["package_id"] != package_id:
@@ -284,9 +285,10 @@ def _validate(config, package_id):
             for item in media:
                 referenced.add(puzzle_media_descriptor(item)["path"])
     if version in (4, 5, 6):
-        reward = config["music_question_reward"]
-        if type(reward) is not int or reward < 0:
-            raise InvalidPackage("music_question_reward must be nonnegative integer")
+        for key in ("music_question_reward", "music_winner_reward"):
+            reward = config.get(key, 0)
+            if type(reward) is not int or reward < 0:
+                raise InvalidPackage(f"{key} must be nonnegative integer")
         display_ms = config["music_score_display_duration_ms"]
         if type(display_ms) is not int or display_ms <= 0:
             raise InvalidPackage(

@@ -1396,6 +1396,18 @@ def submit_music_answer(
                     },
                     "music_phase": decision.phase,
                 }
+                bonus = config.get("music_winner_reward", 0)
+                if decision.phase == "final_results" and bonus:
+                    winner = MusicScore.objects.filter(run=run).latest("score")
+                    champion = TeamRun.objects.get(run=run, team_id=winner.team_id)
+                    changes["music_winner_reward"] = {
+                        "team_id": champion.team_id,
+                        "previous": champion.points,
+                        "delta": bonus,
+                        "new": champion.points + bonus,
+                    }
+                    champion.points += bonus
+                    champion.save(update_fields=["points"])
             result = MusicAnswerResult(
                 decision.outcome,
                 _projection(run, actor.team_id, now),

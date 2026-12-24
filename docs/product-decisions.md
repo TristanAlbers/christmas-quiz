@@ -250,3 +250,10 @@ both values of `prefers-reduced-motion`: solve 3.5 seconds, Reverse purchase 3.4
 seconds, Skip 2.8 seconds, and Hint purchase 2.7 seconds. This narrow later
 decision overrides the general reduced-motion wording for these treatments and
 does not alter reduced-motion behavior anywhere else.
+
+## 2026-12-24 — Optional Music Quiz winner reward
+
+Music packages (schemas 4–6) may set `music_winner_reward` to a nonnegative
+integer, defaulting to zero. When question 11 is won, the team with the higher
+final Music score receives that many normal points once, in the same transaction.
+This is independent of the per-question reward and does not change Music scores.
