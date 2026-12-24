@@ -73,6 +73,29 @@ class PhaseSixBrowserTests(LiveServerTestCase):
         await page.goto(f"{self.live_server_url}{path}")
         return context, page
 
+    async def _assert_result_style(self, page, modifier, background, seal):
+        selector = ".challenge-result" + modifier
+        result = page.locator(selector)
+        await result.wait_for(state="visible", timeout=5000)
+        self.assertEqual(
+            await result.locator(".challenge-result__seal").inner_text(), seal
+        )
+        rendered = await result.evaluate(
+            """el => ({
+                background: getComputedStyle(el).backgroundImage,
+                display: getComputedStyle(el).display,
+                heading: getComputedStyle(el.querySelector("h2")).color,
+                body: getComputedStyle(el.querySelector("p:last-child")).color,
+                fits: el.scrollWidth <= el.clientWidth &&
+                      el.getBoundingClientRect().right <= innerWidth
+            })"""
+        )
+        self.assertIn(background, rendered["background"])
+        self.assertEqual(rendered["display"], "grid")
+        self.assertEqual(rendered["heading"], "rgb(248, 232, 199)")
+        self.assertEqual(rendered["body"], "rgb(247, 237, 218)")
+        self.assertTrue(rendered["fits"])
+
     async def _finish_grace_period(self):
         challenge = await asyncio.to_thread(
             Challenge.objects.get,
@@ -409,6 +432,15 @@ class PhaseSixBrowserTests(LiveServerTestCase):
                     await b_page.get_by_text(
                         "Jullie hebben de uitdaging gewonnen", exact=True
                     ).wait_for(timeout=5000)
+                    await self._assert_result_style(
+                        a_page, ".challenge-result--defeat", "rgb(56, 40, 43)", "✧"
+                    )
+                    await self._assert_result_style(
+                        b_page,
+                        ":not(.challenge-result--defeat):not(.challenge-result--freeze)",
+                        "rgb(32, 61, 45)",
+                        "✦",
+                    )
                     calendar = tv_page.locator(".public-calendar-grid")
                     await calendar.first.wait_for(state="visible", timeout=5000)
                     self.assertEqual(
@@ -438,6 +470,12 @@ class PhaseSixBrowserTests(LiveServerTestCase):
 
             async with async_playwright() as playwright:
                 browser = await playwright.chromium.launch()
+                a_context, a_page = await self._page(
+                    browser,
+                    "/team/",
+                    {"width": 390, "height": 844},
+                    self.cookies["a"],
+                )
                 b_context, b_page = await self._page(
                     browser,
                     "/team/",
@@ -471,6 +509,9 @@ class PhaseSixBrowserTests(LiveServerTestCase):
                     )
 
                     await self._finish_grace_period()
+                    await a_page.locator("#challenge-answer-input").wait_for(
+                        timeout=5000
+                    )
                     await b_page.locator("#challenge-answer-input").wait_for(
                         timeout=5000
                     )
@@ -501,6 +542,16 @@ class PhaseSixBrowserTests(LiveServerTestCase):
                             "rudolph",
                         ),
                     )
+                    await self._assert_result_style(
+                        a_page, ".challenge-result--freeze", "rgb(28, 59, 56)", "❄"
+                    )
+                    await self._screenshot(
+                        a_page, "challenge-result-initiator-win-390x844"
+                    )
+                    await a_page.set_viewport_size({"width": 320, "height": 700})
+                    await self._assert_result_style(
+                        a_page, ".challenge-result--freeze", "rgb(28, 59, 56)", "❄"
+                    )
                     await b_page.get_by_text(
                         "Jullie team is bevroren", exact=True
                     ).wait_for(timeout=5000)
@@ -530,6 +581,7 @@ class PhaseSixBrowserTests(LiveServerTestCase):
                 finally:
                     await tv_context.close()
                     await admin_context.close()
+                    await a_context.close()
                     await b_context.close()
                     await browser.close()
 

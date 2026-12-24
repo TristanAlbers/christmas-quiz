@@ -59,7 +59,27 @@
       {% if state.challenge and state.challenge.status == 'active' %}
         <aside class="challenge-status challenge-status--active" role="region" aria-label="Uitdagingstatus"><span class="challenge-status__icon" aria-hidden="true">★</span><div><p class="eyebrow">{% if state.challenge.phase == 'starting' %}Uitdaging begint zo{% else %}Uitdaging bezig{% endif %}</p><strong>{% if state.challenge.role == 'initiator' %}Jullie zijn de uitdaging gestart{% else %}Het andere team heeft jullie uitgedaagd{% endif %}</strong>{% if state.challenge.phase == 'starting' %}<p>Verzamel je team. De gezamenlijke puzzel verschijnt voor beide teams zodra de afteltijd voorbij is.</p>{% else %}<p>Jullie adventpuzzel blijft bewaard terwijl beide teams de gezamenlijke uitdaging oplossen.</p>{% endif %}</div></aside>
       {% elif state.challenge and state.challenge.status == 'resolved' %}
-        <aside class="challenge-result{% if state.challenge.freeze_applied %} challenge-result--freeze{% endif %}" role="group" hidden data-challenge-result-key="{{ state.run_id }}:{{ state.challenge.id }}:{{ state.challenge.winner_team_id|default:'' }}"><span class="challenge-result__seal" aria-hidden="true">{% if state.challenge.freeze_applied %}❄{% else %}★{% endif %}</span><div><p class="eyebrow">Uitslag uitdaging</p>{% if state.challenge.freeze_applied %}{% if state.challenge.role == 'initiator' %}<h2>Jullie hebben de uitdaging gewonnen</h2><p>Het andere team krijgt vijf minuten Freeze. Jullie adventpuzzel gaat verder.</p>{% else %}<h2>Het andere team heeft gewonnen</h2><p>Jullie team krijgt vijf minuten Freeze. Een actieve Uno Reverse blijft behouden.</p>{% endif %}{% else %}{% if state.challenge.role == 'challenged' %}<h2>Jullie hebben de uitdaging gewonnen</h2><p>Jullie hebben de sabotage gestopt. Beide teams keren zonder Freeze terug naar hun adventpuzzel.</p>{% else %}<h2>Het andere team heeft gewonnen</h2><p>De uitdaging eindigde zonder Freeze. Jullie adventpuzzel gaat verder.</p>{% endif %}{% endif %}</div></aside>
+        <aside class="challenge-result{% if state.challenge.winner_team_id != viewer_team_id %} challenge-result--defeat{% elif state.challenge.freeze_applied %} challenge-result--freeze{% endif %}" role="group" hidden data-challenge-result-key="{{ state.run_id }}:{{ state.challenge.id }}:{{ state.challenge.winner_team_id|default:'' }}">
+          <span class="challenge-result__seal" aria-hidden="true">{% if state.challenge.winner_team_id != viewer_team_id %}✧{% elif state.challenge.freeze_applied %}❄{% else %}✦{% endif %}</span>
+          <p class="visually-hidden">Uitslag uitdaging</p>
+          {% if state.challenge.freeze_applied %}
+            {% if state.challenge.role == 'initiator' %}
+              <h2>Jullie hebben de uitdaging gewonnen</h2>
+              <p>Het andere team krijgt vijf minuten Freeze. Jullie adventpuzzel gaat verder.</p>
+            {% else %}
+              <h2>Het andere team heeft gewonnen</h2>
+              <p>Jullie team krijgt vijf minuten Freeze. Een actieve Uno Reverse blijft behouden.</p>
+            {% endif %}
+          {% else %}
+            {% if state.challenge.role == 'challenged' %}
+              <h2>Jullie hebben de uitdaging gewonnen</h2>
+              <p>Jullie hebben de sabotage gestopt. Beide teams keren zonder Freeze terug naar hun adventpuzzel.</p>
+            {% else %}
+              <h2>Het andere team heeft gewonnen</h2>
+              <p>De uitdaging eindigde zonder Freeze. Jullie adventpuzzel gaat verder.</p>
+            {% endif %}
+          {% endif %}
+        </aside>
       {% endif %}
     {% endif %}
   {% else %}
