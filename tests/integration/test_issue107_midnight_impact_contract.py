@@ -76,7 +76,7 @@ class MidnightImpactContractTests(TestCase):
         chocolate_url = payload["puzzle"]["chocolate"]["staticUrl"]
         self.assertRegex(
             chocolate_url,
-            r"^/static/quiz/chocolates/engel(?:\.[a-f0-9]{12})?\.png$",
+            r"^/static/quiz/chocolates/denneboom(?:\.[a-f0-9]{12})?\.png$",
         )
         self.assertEqual(
             payload["eventId"],
@@ -89,11 +89,11 @@ class MidnightImpactContractTests(TestCase):
                 "number": 1,
                 "nextNumber": 2,
                 "chocolate": {
-                    "subject": "engel",
+                    "subject": "denneboom",
                     "staticUrl": chocolate_url,
                     "width": 1254,
                     "height": 1254,
-                    "viewBox": "67 42 1137 1195",
+                    "viewBox": "184 95 886 1046",
                     "isBroad": False,
                 },
             },
@@ -144,7 +144,7 @@ class MidnightImpactContractTests(TestCase):
         self.assertEqual(skip_payload["puzzle"]["id"], "a-1")
         self.assertEqual(skip_payload["puzzle"]["number"], 1)
         self.assertEqual(skip_payload["puzzle"]["nextNumber"], 2)
-        self.assertEqual(skip_payload["puzzle"]["chocolate"]["subject"], "engel")
+        self.assertEqual(skip_payload["puzzle"]["chocolate"]["subject"], "denneboom")
 
         retry = self.post_action("skip", skip_id)
         self.assertNotIn("HX-Trigger-After-Swap", retry.headers)
